@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navItems, profile } from "@/content/profile";
 import { ThemeSwitch } from "./ThemeSwitch";
+import { Logo } from "./Logo";
 
 export function Navbar({ onHome = true }: { onHome?: boolean }) {
   const { scrollY } = useScroll();
@@ -53,11 +54,12 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
               : "border-transparent bg-transparent"
           }`}
         >
-          <Link href="/" className="group flex items-center gap-2 pl-1 text-sm font-semibold tracking-tight">
-            <span className="grid size-8 place-items-center rounded-full bg-accent font-serif text-base italic text-accent-fg">
-              {profile.firstName[0]}
-              {profile.lastName[0]}
-            </span>
+          <Link
+            href="/"
+            aria-label={`${profile.displayName} — home`}
+            className="group flex items-center gap-2 pl-1 text-sm font-semibold tracking-tight"
+          >
+            <Logo className="size-8 shrink-0 rounded-full dark:ring-1 dark:ring-white/25 transition-transform duration-500 motion-safe:group-hover:rotate-[360deg]" />
             <span className="hidden sm:inline">{profile.displayName}</span>
           </Link>
 
