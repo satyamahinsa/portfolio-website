@@ -134,17 +134,6 @@ body {
     linear-gradient(to bottom, #0b0d14, #0a0a0b);
 }
 
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--fg);
-}
-
-@media (max-width: 640px) {
-  .text-outline {
-    -webkit-text-stroke-width: 1px;
-  }
-}
-
 /* Lenis smooth scroll recommended styles */
 html.lenis,
 html.lenis body {

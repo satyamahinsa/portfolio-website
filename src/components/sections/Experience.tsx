@@ -1,12 +1,18 @@
 "use client";
 
+// Experience section: filterable list of roles; each row expands to show its details.
+
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Briefcase, Building, Laptop, MapPin, Plus, Repeat } from "lucide-react";
-
-const modeIcon = { "On-site": Building, Hybrid: Repeat, Remote: Laptop } as const;
 import { experiences, type Experience as Exp } from "@/content/profile";
 import { Reveal, SectionHeading, ease } from "../motion";
+
+// Icon shown next to each work mode in the expanded details.
+const modeIcon = { "On-site": Building, Hybrid: Repeat, Remote: Laptop } as const;
+
+/** Stable, unique key for a role (company and role joined with a separator). */
+const experienceId = (e: Exp) => `${e.company}::${e.role}`;
 
 const filters: { key: "all" | Exp["type"]; label: string }[] = [
   { key: "all", label: "All" },
@@ -17,7 +23,8 @@ const filters: { key: "all" | Exp["type"]; label: string }[] = [
 
 export function Experience() {
   const [filter, setFilter] = useState<(typeof filters)[number]["key"]>("all");
-  const [openIdx, setOpenIdx] = useState<string | null>(experiences[0]?.company + experiences[0]?.role);
+  // The newest role starts expanded.
+  const [openId, setOpenId] = useState<string | null>(experiences[0] ? experienceId(experiences[0]) : null);
 
   const list = experiences.filter((e) => filter === "all" || e.type === filter);
 
@@ -32,12 +39,12 @@ export function Experience() {
             aside={<span>{experiences.length} roles since 2023</span>}
           />
 
-          <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter experience">
+          <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter experience">
             {filters.map((f) => (
               <button
                 key={f.key}
-                role="tab"
-                aria-selected={filter === f.key}
+                type="button"
+                aria-pressed={filter === f.key}
                 onClick={() => setFilter(f.key)}
                 className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
                   filter === f.key ? "text-[#0d2052]" : "text-white/60 hover:text-white"
@@ -58,8 +65,8 @@ export function Experience() {
           <motion.ul layout className="border-t border-white/10">
             <AnimatePresence initial={false} mode="popLayout">
               {list.map((e) => {
-                const id = e.company + e.role;
-                const open = openIdx === id;
+                const id = experienceId(e);
+                const open = openId === id;
                 return (
                   <motion.li
                     key={id}
@@ -72,7 +79,8 @@ export function Experience() {
                   >
                     <Reveal y={16}>
                       <button
-                        onClick={() => setOpenIdx(open ? null : id)}
+                        type="button"
+                        onClick={() => setOpenId(open ? null : id)}
                         aria-expanded={open}
                         className="group grid w-full grid-cols-[1fr_auto] items-center gap-4 py-6 text-left sm:grid-cols-[1.3fr_1fr_auto_auto] sm:gap-8"
                       >

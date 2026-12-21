@@ -1,5 +1,11 @@
 // All site content lives here. Edit this file to update the website.
 
+// Public address of the site (Cloudflare). Used for metadata and the /links page footer.
+export const siteUrl = "https://satyamahinsa.my.id";
+
+// Shown in the footers; set at build time, so every deploy keeps it current.
+export const copyrightYear = new Date().getFullYear();
+
 export const profile = {
   firstName: "Gede",
   lastName: "Satyamahinsa",
@@ -223,6 +229,7 @@ export type Publication = {
   venue: string;
   date: string;
   url: string;
+  kind: "paper" | "ip"; // ip = registered intellectual property
 };
 
 export const publications: Publication[] = [
@@ -232,6 +239,7 @@ export const publications: Publication[] = [
     venue: "IEEE Xplore",
     date: "Jul 2026",
     url: "https://ieeexplore.ieee.org/abstract/document/11620806",
+    kind: "paper",
   },
   {
     title:
@@ -239,12 +247,14 @@ export const publications: Publication[] = [
     venue: "IEEE Xplore",
     date: "Jul 2026",
     url: "https://ieeexplore.ieee.org/abstract/document/11613897",
+    kind: "paper",
   },
   {
     title: "Content-Based Book Recommendation System Using TF-IDF and Cosine Similarity",
     venue: "JITE · Universitas Medan Area",
     date: "Jul 2026",
     url: "https://ojs.uma.ac.id/index.php/jite/article/view/17131",
+    kind: "paper",
   },
   {
     title:
@@ -252,6 +262,7 @@ export const publications: Publication[] = [
     venue: "Telkom University · Intellectual Property",
     date: "Aug 2025",
     url: "https://btp.telkomuniversity.ac.id/landing/ip/HCNA1908258000",
+    kind: "ip",
   },
 ];
 
@@ -271,7 +282,6 @@ export type Project = {
   problem: string; // "" hides the section
   approach: string[];
   results: string[];
-  placeholder?: boolean;
 };
 
 // Project categories, in the order their buttons appear. The first one is shown by default.

@@ -1,5 +1,8 @@
 "use client";
 
+// Fixed pill navbar: hides on scroll down, highlights the section in view, and opens a
+// full-screen menu on small screens. On sub-pages (onHome=false) links point back to "/#id".
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
@@ -37,6 +40,16 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
   }, [onHome]);
+
+  // Let Escape close the mobile menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
@@ -94,8 +107,10 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
               Let&apos;s talk <ArrowUpRight className="size-4" />
             </a>
             <button
+              type="button"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
+              aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
               className="grid size-9 place-items-center rounded-full border border-line lg:hidden"
             >
@@ -108,6 +123,7 @@ export function Navbar({ onHome = true }: { onHome?: boolean }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

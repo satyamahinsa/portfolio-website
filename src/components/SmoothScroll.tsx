@@ -1,5 +1,7 @@
 "use client";
 
+// Lenis smooth scrolling for the whole site; Motion animations respect "reduce motion".
+
 import { ReactLenis } from "lenis/react";
 import { MotionConfig } from "motion/react";
 

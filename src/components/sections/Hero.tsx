@@ -1,22 +1,18 @@
 "use client";
 
+// Hero: greeting headline, portrait with floating badges, intro text and call-to-action links.
+
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight, FileText, GraduationCap, Mail, ScrollText } from "lucide-react";
-import { profile } from "@/content/profile";
-import { LinkedinIcon, GithubIcon, ScholarIcon } from "../icons";
+import { profile, publications } from "@/content/profile";
+import { socialLinks } from "../icons";
 import { SplitText, ease } from "../motion";
 
 export function Hero() {
   const { scrollY } = useScroll();
   const headY = useTransform(scrollY, [0, 700], [0, -60]);
   const photoY = useTransform(scrollY, [0, 700], [0, 50]);
-
-  const socials = [
-    { href: profile.socials.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
-    { href: profile.socials.github, label: "GitHub", Icon: GithubIcon },
-    { href: profile.socials.scholar, label: "Scholar", Icon: ScholarIcon },
-  ].filter((s) => s.href);
 
   return (
     <section id="top" className="bg-hero relative overflow-hidden px-4 pt-28 pb-16 sm:px-6 sm:pt-32">
@@ -109,7 +105,7 @@ export function Hero() {
               <ScrollText className="size-4" />
             </span>
             <span>
-              <span className="block text-sm font-semibold">4 Publications</span>
+              <span className="block text-sm font-semibold">{publications.length} Publications</span>
               <span className="block text-[11px] text-muted">IEEE · JITE · Intellectual Property</span>
             </span>
           </motion.div>
@@ -151,7 +147,7 @@ export function Hero() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            {socials.map(({ href, label, Icon }) => (
+            {socialLinks.map(({ href, label, Icon }) => (
               <a
                 key={label}
                 href={href}

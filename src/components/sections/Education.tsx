@@ -1,3 +1,5 @@
+// Education section: schools, then achievement cards.
+
 import { Award, GraduationCap } from "lucide-react";
 import { achievements, education } from "@/content/profile";
 import { Reveal, SectionHeading } from "../motion";

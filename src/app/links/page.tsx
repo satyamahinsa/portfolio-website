@@ -1,3 +1,6 @@
+// Hidden "linktree" page at /links: promo, services and contact buttons from src/content/links.ts.
+// It isn't linked from the rest of the site.
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -12,18 +15,16 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { profile } from "@/content/profile";
+import { copyrightYear, profile, siteUrl } from "@/content/profile";
 import {
   linkSections,
   promo,
-  siteUrl,
   type LinkColor,
   type LinkIcon,
   type LinkItem,
 } from "@/content/links";
 import { Logo } from "@/components/Logo";
 
-// Hidden "linktree" page: reachable at /links, not linked from the rest of the site.
 export const metadata: Metadata = {
   title: "Links",
   description: `${profile.displayName} — services, promos and contact.`,
@@ -66,6 +67,7 @@ export default function LinksPage() {
               {section.label}
             </h2>
 
+            {/* promo: one big card; grid and list: smaller tiles (locked ones can't be clicked) */}
             {section.layout === "promo" ? (
               section.items.map((item) => <PromoCard key={item.title} item={item} />)
             ) : (
@@ -91,13 +93,14 @@ export default function LinksPage() {
             {siteHost}
             <ArrowUpRight className="size-3.5" />
           </Link>
-          <p>© 2026 {profile.fullName}</p>
+          <p>© {copyrightYear} {profile.fullName}</p>
         </footer>
       </div>
     </main>
   );
 }
 
+/** Opens web links in a new tab; mailto: links stay in place. */
 function external(url: string) {
   return url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {};
 }
