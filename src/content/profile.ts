@@ -43,7 +43,7 @@ export const about = {
   stats: [
     { value: 3.99, decimals: 2, suffix: "", label: "Bachelor's GPA (out of 4.00)" },
     { value: 4, decimals: 0, suffix: "", label: "Publications" },
-    { value: 6, decimals: 0, suffix: "", label: "Professional roles" },
+    { value: 5, decimals: 0, suffix: "", label: "Professional roles" },
     { value: 3, decimals: 0, suffix: "", label: "Awards & honors" },
   ],
 };
@@ -116,19 +116,6 @@ export type Experience = {
 };
 
 export const experiences: Experience[] = [
-  {
-    company: "BrightCHAMPS",
-    role: "Coding & GenAI Educator",
-    period: "Nov 2026 — Present",
-    type: "work",
-    location: "Bengaluru, Karnataka, India",
-    employment: "Full Time",
-    workMode: "Remote",
-    points: [
-      "Teach coding and Generative AI to students through live online classes.",
-      "Build learning materials and hands-on projects that turn AI concepts into practical skills.",
-    ],
-  },
   {
     company: "TELUS Digital",
     role: "AI Engineer",
