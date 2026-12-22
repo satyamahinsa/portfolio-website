@@ -18,7 +18,7 @@ All text lives in [`src/content/profile.ts`](src/content/profile.ts): profile, a
 - **Photo:** put an image in `public/` (e.g. `public/profile.jpg`) and set `profile.photo = "/profile.jpg"`.
 - **CV button:** put the PDF in `public/` (e.g. `public/cv.pdf`) and set `profile.cvUrl = "/cv.pdf"`.
 - **GitHub / Scholar links:** fill `profile.socials.github` / `profile.socials.scholar`.
-- **Projects:** replace the four placeholder entries in `projects`; each gets its own page at `/projects/<slug>`. Remove `placeholder: true` once real.
+- **Projects:** each entry in `projects` gets its own page at `/projects/<slug>` and appears under its `group` (category) in the Projects section. Thumbnails go in `public/projects/`.
 
 ## Links page
 

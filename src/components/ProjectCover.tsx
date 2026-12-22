@@ -1,7 +1,9 @@
+// Project thumbnail: the real image on a blurred backdrop, or generated artwork when there is none.
+
 import Image from "next/image";
 import type { Project } from "@/content/profile";
 
-// Shows the project's thumbnail, or generated artwork when it has none.
+// Background textures for the generated artwork, picked by project index.
 const patterns = [
   "[background-image:radial-gradient(rgb(255_255_255/0.25)_1px,transparent_1px)] [background-size:16px_16px]",
   "[background-image:linear-gradient(rgb(255_255_255/0.12)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.12)_1px,transparent_1px)] [background-size:28px_28px]",
@@ -18,8 +20,6 @@ export function ProjectCover({
   index: number;
   large?: boolean;
 }) {
-  const dark = index % 2 === 1;
-
   if (project.image) {
     return (
       <div className="relative h-full w-full overflow-hidden bg-surface-2">
@@ -50,6 +50,8 @@ export function ProjectCover({
     );
   }
 
+  // No image yet: alternate dark and navy artwork.
+  const dark = index % 2 === 1;
   return (
     <div
       className={`relative h-full w-full overflow-hidden ${

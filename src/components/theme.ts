@@ -1,3 +1,5 @@
+// Light/dark theme helpers shared by the inline head script and the ThemeSwitch.
+
 export type ThemeMode = "auto" | "light" | "dark";
 
 export const THEME_STORAGE_KEY = "theme-mode";

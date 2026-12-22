@@ -1,15 +1,11 @@
+// Site footer: "Let's work together" call to action, email, social links and copyright.
+
 import { ArrowUpRight, Mail } from "lucide-react";
-import { profile } from "@/content/profile";
-import { GithubIcon, LinkedinIcon, ScholarIcon } from "../icons";
+import { copyrightYear, profile } from "@/content/profile";
+import { socialLinks } from "../icons";
 import { Reveal, SplitText } from "../motion";
 
 export function Contact() {
-  const socials = [
-    { href: profile.socials.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
-    { href: profile.socials.github, label: "GitHub", Icon: GithubIcon },
-    { href: profile.socials.scholar, label: "Google Scholar", Icon: ScholarIcon },
-  ].filter((s) => s.href);
-
   return (
     <footer id="contact" className="px-3 pb-3 sm:px-6 sm:pb-6">
       <div className="mx-auto max-w-[90rem] overflow-hidden rounded-[2.5rem] bg-ink-panel px-6 pt-20 pb-8 text-white sm:px-12 sm:pt-28">
@@ -41,7 +37,7 @@ export function Contact() {
               </span>
             </a>
             <div className="flex flex-wrap gap-2">
-              {socials.map(({ href, label, Icon }) => (
+              {socialLinks.map(({ href, label, Icon }) => (
                 <a
                   key={label}
                   href={href}
@@ -57,8 +53,9 @@ export function Contact() {
 
           <div className="mt-24 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/45 sm:flex-row sm:justify-between">
             <p>
-              © 2026 {profile.fullName}
+              © {copyrightYear} {profile.fullName}
             </p>
+            {/* #top is the hero on the home page and <main> on project pages. */}
             <a href="#top" className="hover:text-white">
               Back to top ↑
             </a>

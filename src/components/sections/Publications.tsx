@@ -1,24 +1,24 @@
+// Publications section: numbered list of papers and registered intellectual property.
+
 import { ArrowUpRight } from "lucide-react";
 import { publications } from "@/content/profile";
 import { Reveal, SectionHeading } from "../motion";
 
-export function Publications() {
-  const ipCount = publications.filter((p) => p.venue.includes("Intellectual Property")).length;
-  const paperCount = publications.length - ipCount;
-  const countLabel = [
-    `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`,
-    ipCount > 0 ? `${ipCount} intellectual property` : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+// "3 papers · 1 intellectual property", built once from the data.
+const ipCount = publications.filter((p) => p.kind === "ip").length;
+const paperCount = publications.length - ipCount;
+const countLabel = [
+  `${paperCount} ${paperCount === 1 ? "paper" : "papers"}`,
+  ipCount > 0 ? `${ipCount} intellectual property` : "",
+]
+  .filter(Boolean)
+  .join(" · ");
 
+export function Publications() {
   return (
     <section id="publications" className="bg-band px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading
-          label="Publications"
-          aside={<span>{countLabel}</span>}
-        />
+        <SectionHeading label="Publications" aside={<span>{countLabel}</span>} />
         <div className="border-t border-line">
           {publications.map((p, i) => (
             <Reveal key={p.url} delay={i * 0.06}>

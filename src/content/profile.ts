@@ -1,5 +1,11 @@
 // All site content lives here. Edit this file to update the website.
 
+// Public address of the site (Cloudflare). Used for metadata and the /links page footer.
+export const siteUrl = "https://satyamahinsa.my.id";
+
+// Shown in the footers; set at build time, so every deploy keeps it current.
+export const copyrightYear = new Date().getFullYear();
+
 export const profile = {
   firstName: "Gede",
   lastName: "Satyamahinsa",
@@ -37,7 +43,7 @@ export const about = {
   stats: [
     { value: 3.99, decimals: 2, suffix: "", label: "Bachelor's GPA (out of 4.00)" },
     { value: 4, decimals: 0, suffix: "", label: "Publications" },
-    { value: 6, decimals: 0, suffix: "", label: "Professional roles" },
+    { value: 5, decimals: 0, suffix: "", label: "Professional roles" },
     { value: 3, decimals: 0, suffix: "", label: "Awards & honors" },
   ],
 };
@@ -110,19 +116,6 @@ export type Experience = {
 };
 
 export const experiences: Experience[] = [
-  {
-    company: "BrightCHAMPS",
-    role: "Coding & GenAI Educator",
-    period: "Nov 2026 — Present",
-    type: "work",
-    location: "Bengaluru, Karnataka, India",
-    employment: "Full Time",
-    workMode: "Remote",
-    points: [
-      "Teach coding and Generative AI to students through live online classes.",
-      "Build learning materials and hands-on projects that turn AI concepts into practical skills.",
-    ],
-  },
   {
     company: "TELUS Digital",
     role: "AI Engineer",
@@ -223,6 +216,7 @@ export type Publication = {
   venue: string;
   date: string;
   url: string;
+  kind: "paper" | "ip"; // ip = registered intellectual property
 };
 
 export const publications: Publication[] = [
@@ -232,6 +226,7 @@ export const publications: Publication[] = [
     venue: "IEEE Xplore",
     date: "Jul 2026",
     url: "https://ieeexplore.ieee.org/abstract/document/11620806",
+    kind: "paper",
   },
   {
     title:
@@ -239,12 +234,14 @@ export const publications: Publication[] = [
     venue: "IEEE Xplore",
     date: "Jul 2026",
     url: "https://ieeexplore.ieee.org/abstract/document/11613897",
+    kind: "paper",
   },
   {
     title: "Content-Based Book Recommendation System Using TF-IDF and Cosine Similarity",
     venue: "JITE · Universitas Medan Area",
     date: "Jul 2026",
     url: "https://ojs.uma.ac.id/index.php/jite/article/view/17131",
+    kind: "paper",
   },
   {
     title:
@@ -252,6 +249,7 @@ export const publications: Publication[] = [
     venue: "Telkom University · Intellectual Property",
     date: "Aug 2025",
     url: "https://btp.telkomuniversity.ac.id/landing/ip/HCNA1908258000",
+    kind: "ip",
   },
 ];
 
@@ -271,7 +269,6 @@ export type Project = {
   problem: string; // "" hides the section
   approach: string[];
   results: string[];
-  placeholder?: boolean;
 };
 
 // Project categories, in the order their buttons appear. The first one is shown by default.
@@ -515,11 +512,36 @@ export const projects: Project[] = [
   },
 ];
 
-export const navItems = [
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "education", label: "Education" },
-  { id: "experience", label: "Experience" },
-  { id: "publications", label: "Publications" },
-  { id: "projects", label: "Projects" },
+// Navbar menu. Groups open a dropdown of in-page sections; "projects" opens the category menu
+// built from projectGroups/projects; a plain item links straight to its section.
+export type NavIcon = "about" | "skills" | "education" | "experience" | "publications";
+export type NavLink = { id: string; label: string; icon: NavIcon };
+export type NavEntry =
+  | { kind: "group"; label: string; items: NavLink[] }
+  | { kind: "projects"; label: string; id: "projects" }
+  | { kind: "link"; label: string; id: string };
+
+export const navMenu: NavEntry[] = [
+  {
+    kind: "group",
+    label: "Profile",
+    items: [
+      { id: "about", label: "About", icon: "about" },
+      { id: "skills", label: "Skills", icon: "skills" },
+      { id: "education", label: "Education", icon: "education" },
+    ],
+  },
+  {
+    kind: "group",
+    label: "Career",
+    items: [
+      { id: "experience", label: "Experience", icon: "experience" },
+      { id: "publications", label: "Publications", icon: "publications" },
+    ],
+  },
+  { kind: "projects", label: "Projects", id: "projects" },
+  { kind: "link", label: "Contact", id: "contact" },
 ];
+
+// Every section id the navbar can highlight, in page order.
+export const navSectionIds = navMenu.flatMap((e) => (e.kind === "group" ? e.items.map((i) => i.id) : [e.id]));

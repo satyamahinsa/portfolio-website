@@ -9,6 +9,8 @@
 //   color     – "forms" (purple), "navy", "light" or "ink"
 //   locked    – true shows the tile as "Coming soon" and makes it unclickable
 
+import { profile } from "./profile";
+
 export type LinkIcon = "form" | "mail" | "ai" | "vision" | "globe" | "rocket";
 export type LinkColor = "forms" | "navy" | "light" | "ink";
 
@@ -29,7 +31,14 @@ export type LinkSection = {
   items: LinkItem[];
 };
 
-const orderForm = "https://forms.gle/9tsugf22awMfz7EB8";
+// The portfolio-website order form, shown both as the promo and in Services.
+const orderForm: LinkItem = {
+  title: "Formulir Pemesanan Website Portfolio", // the Google Form's own title
+  url: "https://forms.gle/9tsugf22awMfz7EB8",
+  subtitle: "Google Forms",
+  icon: "form",
+  color: "forms",
+};
 
 // Shown on the promo card above its title.
 export const promo = {
@@ -43,16 +52,14 @@ export const linkSections: LinkSection[] = [
     id: "promo",
     label: "Promo",
     layout: "promo",
-    items: [
-      { title: "Formulir Pemesanan Website Portfolio", url: orderForm, subtitle: "Google Forms", icon: "form", color: "forms" },
-    ],
+    items: [orderForm],
   },
   {
     id: "services",
     label: "Services",
     layout: "grid",
     items: [
-      { title: "Formulir Pemesanan Website Portfolio", url: orderForm, subtitle: "Google Forms", icon: "form", color: "forms" },
+      orderForm,
       { title: "AI & Computer Vision", icon: "vision", color: "ink", locked: true },
     ],
   },
@@ -61,10 +68,7 @@ export const linkSections: LinkSection[] = [
     label: "Contact",
     layout: "list",
     items: [
-      { title: "Email", url: "mailto:gdmahinsa@gmail.com", subtitle: "gdmahinsa@gmail.com", icon: "mail", color: "navy" },
+      { title: "Email", url: `mailto:${profile.email}`, subtitle: profile.email, icon: "mail", color: "navy" },
     ],
   },
 ];
-
-// Main site address, shown at the bottom of the page.
-export const siteUrl = "https://satyamahinsa.my.id";

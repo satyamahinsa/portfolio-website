@@ -1,3 +1,5 @@
+// 404 page for unknown URLs.
+
 import Link from "next/link";
 
 export default function NotFound() {

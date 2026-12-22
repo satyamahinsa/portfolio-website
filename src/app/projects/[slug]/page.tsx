@@ -1,4 +1,6 @@
-import { Suspense } from "react";
+// Project detail page (/projects/<slug>): split hero, overview, problem/approach/results cards
+// and a link to the next project. Every page is pre-rendered at build time.
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,45 +12,48 @@ import { ProjectCover } from "@/components/ProjectCover";
 import { GithubIcon } from "@/components/icons";
 import { Reveal, SplitText } from "@/components/motion";
 
+type LinkButton = { href: string; label: string; primary: boolean; icon: React.ReactNode };
+// highlight = the navy Results card.
+type DetailCard = { title: string; body: React.ReactNode; highlight?: boolean };
+
+/** Position of the project with this slug in `projects`, or -1. */
+const findProjectIndex = (slug: string) => projects.findIndex((p) => p.slug === slug);
+
+/** "01", "02", ... for numbered steps. */
+const stepNumber = (i: number) => String(i + 1).padStart(2, "0");
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  const project = projects[findProjectIndex((await params).slug)];
   return project ? { title: project.title, description: project.summary } : {};
 }
 
-export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const index = findProjectIndex(slug);
+  if (index === -1) notFound();
+
   return (
     <>
       <Navbar onHome={false} />
-      <main className="px-4 pt-32 pb-24 sm:px-6">
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          <ProjectDetail params={params} />
-        </Suspense>
+      {/* id="top" is the target of the footer's "Back to top" link. */}
+      <main id="top" className="px-4 pt-32 pb-24 sm:px-6">
+        <ProjectDetail index={index} />
       </main>
       <Contact />
     </>
   );
 }
 
-async function ProjectDetail({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const index = projects.findIndex((p) => p.slug === slug);
-  if (index === -1) notFound();
+function ProjectDetail({ index }: { index: number }) {
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
 
-  type LinkItem = { href: string; label: string; primary: boolean; icon: React.ReactNode };
-  const links: LinkItem[] = [];
+  // Link buttons, in order of importance; the first available one is filled (primary).
+  const links: LinkButton[] = [];
   if (project.links.live)
     links.push({
       href: project.links.live,
@@ -72,8 +77,7 @@ async function ProjectDetail({
     });
 
   // Problem / approach / results cards; empty sections are skipped.
-  type Card = { title: string; body: React.ReactNode };
-  const cards: Card[] = [];
+  const cards: DetailCard[] = [];
   if (project.problem) cards.push({ title: "The problem", body: <p>{project.problem}</p> });
   cards.push(
     {
@@ -82,7 +86,7 @@ async function ProjectDetail({
         <ol className="space-y-3">
           {project.approach.map((step, i) => (
             <li key={step} className="flex gap-4 rounded-2xl border border-line bg-bg p-4">
-              <span className="font-mono text-sm leading-6 text-accent">0{i + 1}</span>
+              <span className="font-mono text-sm leading-6 text-accent">{stepNumber(i)}</span>
               <span>{step}</span>
             </li>
           ))}
@@ -92,11 +96,12 @@ async function ProjectDetail({
   if (project.results.length > 0)
     cards.push({
       title: "Results",
+      highlight: true,
       body: (
         <ol className="space-y-3">
           {project.results.map((r, i) => (
             <li key={r} className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
-              <span className="font-mono text-sm leading-6 text-[#8fb0ff]">0{i + 1}</span>
+              <span className="font-mono text-sm leading-6 text-[#8fb0ff]">{stepNumber(i)}</span>
               <span>{r}</span>
             </li>
           ))}
@@ -104,6 +109,7 @@ async function ProjectDetail({
       ),
     });
 
+  // Spread the cards over as many columns as there are cards.
   const cols = cards.length === 3 ? "lg:grid-cols-3" : cards.length === 2 ? "md:grid-cols-2" : "";
 
   return (
@@ -187,12 +193,12 @@ async function ProjectDetail({
             key={c.title}
             delay={i * 0.08}
             className={`h-full rounded-[1.5rem] p-6 sm:p-7 ${
-              c.title === "Results" ? "bg-navy text-white" : "border border-line bg-surface"
+              c.highlight ? "bg-navy text-white" : "border border-line bg-surface"
             }`}
           >
             <h2
               className={`text-sm font-medium uppercase tracking-[0.2em] ${
-                c.title === "Results" ? "text-white/60" : "text-muted"
+                c.highlight ? "text-white/60" : "text-muted"
               }`}
             >
               {c.title}

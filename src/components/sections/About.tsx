@@ -1,3 +1,5 @@
+// About section: intro paragraphs next to animated key numbers.
+
 import { about } from "@/content/profile";
 import { Counter, Reveal, SectionHeading } from "../motion";
 
