@@ -1,0 +1,6 @@
+/node_modules/
+/test-results/
+/playwright-report/
+# Food-101 photos for the end-to-end tests; the dataset may not be redistributed
+/sample.jpg
+/parity/
