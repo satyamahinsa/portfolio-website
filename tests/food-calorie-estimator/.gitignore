@@ -1,0 +1,5 @@
+/node_modules/
+/test-results/
+/playwright-report/
+# A Food-101 photo for the end-to-end test; the dataset may not be redistributed
+/sample.jpg

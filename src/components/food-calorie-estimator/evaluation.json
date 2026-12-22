@@ -18,14 +18,14 @@
     {
       "model": "EfficientNet-B0",
       "top1": 0.8433,
-      "size_mb": 16.5,
-      "median_ms": 19.0
+      "size_mb": 15.0,
+      "median_ms": 21.5
     },
     {
       "model": "ConvNeXt-Tiny",
       "top1": 0.8587,
-      "size_mb": 111.7,
-      "median_ms": 81.4
+      "size_mb": 55.9,
+      "median_ms": 91.5
     }
   ],
   "val_photos": 7575,
