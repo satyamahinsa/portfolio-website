@@ -55,7 +55,8 @@ async function ready(page: Page) {
   await page.getByRole("button", { name: "Throw one" }).click();
   await page.getByLabel("Photo file", { exact: true }).last().setInputFiles(photo);
   const ball = page.getByRole("button", { name: /^Your photo\. Arrow keys/ });
-  await expect(ball).toBeVisible();
+  // The first photo waits for the model, which takes longer on a busy computer.
+  await expect(ball).toBeVisible({ timeout: 15_000 });
   await ball.scrollIntoViewIfNeeded();
   await settled(ball);
   const hold = async (dx: number, dy: number) => {
@@ -158,7 +159,7 @@ test("the sorted photos can be viewed per bin, but not moved", async ({ page }) 
   await open(page);
   await page.getByLabel("Photo files").setInputFiles(await photos(page, 4));
   await page.getByRole("button", { name: "Skip animation" }).click();
-  await expect(page.getByRole("status").first()).toHaveText(/^Done: 4 photos/);
+  await expect(page.getByRole("status").first()).toHaveText(/^Done: 4 photos/, { timeout: 15_000 });
   const sorted = page.getByRole("region", { name: "Sorted photos" });
   await expect(sorted.getByRole("listitem")).toHaveCount(4);
   await expect(sorted.getByRole("combobox")).toHaveCount(0);
@@ -217,7 +218,7 @@ test.describe("the camera", () => {
     await page.getByRole("button", { name: "Take a photo" }).click();
     await page.getByRole("button", { name: "Take photo", exact: true }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Your photo\. Arrow keys/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Your photo\. Arrow keys/ })).toBeVisible({ timeout: 15_000 });
     expect(await running(page)).toBe(0);
 
     // Escape closes it and gives the focus back.

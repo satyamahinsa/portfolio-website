@@ -120,7 +120,7 @@ export function Method({ e = evaluation }: { e?: Evaluation }) {
       </Fold>
 
       <Fold name="Your photos and privacy">
-        <p>Photos stay in your browser. The model comes to you, so nothing is sent anywhere. Reloading this page clears everything.</p>
+        <p>Photos stay in your browser. The model comes to you, so your photos are never uploaded. Reloading this page clears everything.</p>
       </Fold>
     </div>
   );

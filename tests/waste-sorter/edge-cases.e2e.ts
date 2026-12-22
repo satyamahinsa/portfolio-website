@@ -1,7 +1,7 @@
 // Unusual files, privacy, speed, and console errors in both modes. The site must be running at SITE_URL.
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { PAGE, SITE_DIR } from "./site.mjs";
 
 const evaluation = JSON.parse(fs.readFileSync(path.join(SITE_DIR, "public/models/waste-sorter/evaluation.json"), "utf8"));
@@ -110,12 +110,21 @@ test("t50 the numbers on the page come from evaluation.json", async ({ page }) =
   for (const c of evaluation.per_class) expect(body).toContain(`${Math.round(100 * c.precision)}%`);
 });
 
+/** Cloudflare adds its visit counter to the live site. Its reports are small JSON texts about the page load. */
+function isVisitCounter(r: Request, origin: string, photoNames: string[]) {
+  if (r.method() === "GET") return r.url().startsWith("https://static.cloudflareinsights.com/beacon.min.js");
+  const body = r.postData() ?? "";
+  return r.url().startsWith(`${origin}/cdn-cgi/rum`) && body.startsWith("{") && body.length < 5000 && !photoNames.some((name) => body.includes(name));
+}
+
 test("t51 the whole visit only talks to the site itself, and every file fits Cloudflare's 25 MiB limit", async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const elsewhere: string[] = [];
   const sizes: [string, number][] = [];
+  const photoNames: string[] = [];
   page.on("request", (r) => {
     const url = r.url();
+    if (isVisitCounter(r, origin, photoNames)) return;
     if (!url.startsWith(origin) && !url.startsWith("data:") && !url.startsWith("blob:")) elsewhere.push(url);
     if (r.method() !== "GET") elsewhere.push(`${r.method()} ${url}`);
   });
@@ -124,10 +133,12 @@ test("t51 the whole visit only talks to the site itself, and every file fits Clo
     sizes.push([r.url(), length]);
   });
   await open(page);
-  await page.getByLabel("Photo files").setInputFiles(await pictures(page, 3));
+  const photos = await pictures(page, 3);
+  photoNames.push(...photos.map((photo) => photo.name));
+  await page.getByLabel("Photo files").setInputFiles(photos);
   await expect(done(page)).toHaveText(/^Done: 3 photos/, { timeout: 30_000 });
   await page.getByRole("button", { name: "Throw one" }).click();
-  await page.getByLabel("Photo file", { exact: true }).last().setInputFiles((await pictures(page, 1))[0]);
+  await page.getByLabel("Photo file", { exact: true }).last().setInputFiles(photos[0]);
   await expect(page.getByRole("button", { name: /^Your photo/ })).toBeVisible();
   expect(elsewhere.filter((u) => !u.includes("__nextjs"))).toEqual([]);
   expect(sizes.filter(([, size]) => size > 25 * MB)).toEqual([]);
