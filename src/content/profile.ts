@@ -1,5 +1,7 @@
 // All site content lives here. Edit this file to update the website.
 
+import { results as wasteSorter } from "@/components/waste-sorter/classifier/model";
+
 // Public address of the site (Cloudflare). Used for metadata and the /links page footer.
 export const siteUrl = "https://satyamahinsa.my.id";
 
@@ -255,6 +257,7 @@ export const publications: Publication[] = [
 
 export type Project = {
   slug: string;
+  ownPage?: boolean; // has its own page in src/app/projects/<slug>, so the detail page content below is not used
   group: ProjectGroup; // which category tab it appears under
   image?: string; // thumbnail in /public, e.g. "/projects/adidas.webp"
   title: string;
@@ -285,6 +288,23 @@ export type ProjectGroup = (typeof projectGroups)[number];
 // Thumbnails live in /public/projects. Stock photos are from Unsplash (free license).
 export const projects: Project[] = [
   // ---------- Computer Vision ----------
+  {
+    slug: "waste-sorter",
+    ownPage: true,
+    group: "Computer Vision",
+    title: "Waste Sorter",
+    summary: `Sorts photos of waste into ten categories right in your browser, with ${wasteSorter.accuracy} accuracy. Let it sort a batch, or throw a photo into a bin yourself.`,
+    category: "Image Classification",
+    year: "2026",
+    image: "/projects/waste-sorter.webp",
+    tags: ["Python", "PyTorch", "MobileNetV3", "ONNX Runtime Web", "Next.js"],
+    links: { github: "https://github.com/satyamahinsa/waste-sorter" },
+    overview: "",
+    role: "",
+    problem: "",
+    approach: [],
+    results: [],
+  },
   {
     slug: "online-gambling-ad-detection",
     group: "Computer Vision",

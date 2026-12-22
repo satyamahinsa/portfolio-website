@@ -23,7 +23,7 @@ const findProjectIndex = (slug: string) => projects.findIndex((p) => p.slug === 
 const stepNumber = (i: number) => String(i + 1).padStart(2, "0");
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return projects.filter((p) => !p.ownPage).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
