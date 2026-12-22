@@ -525,11 +525,36 @@ export const projects: Project[] = [
   },
 ];
 
-export const navItems = [
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "education", label: "Education" },
-  { id: "experience", label: "Experience" },
-  { id: "publications", label: "Publications" },
-  { id: "projects", label: "Projects" },
+// Navbar menu. Groups open a dropdown of in-page sections; "projects" opens the category menu
+// built from projectGroups/projects; a plain item links straight to its section.
+export type NavIcon = "about" | "skills" | "education" | "experience" | "publications";
+export type NavLink = { id: string; label: string; icon: NavIcon };
+export type NavEntry =
+  | { kind: "group"; label: string; items: NavLink[] }
+  | { kind: "projects"; label: string; id: "projects" }
+  | { kind: "link"; label: string; id: string };
+
+export const navMenu: NavEntry[] = [
+  {
+    kind: "group",
+    label: "Profile",
+    items: [
+      { id: "about", label: "About", icon: "about" },
+      { id: "skills", label: "Skills", icon: "skills" },
+      { id: "education", label: "Education", icon: "education" },
+    ],
+  },
+  {
+    kind: "group",
+    label: "Career",
+    items: [
+      { id: "experience", label: "Experience", icon: "experience" },
+      { id: "publications", label: "Publications", icon: "publications" },
+    ],
+  },
+  { kind: "projects", label: "Projects", id: "projects" },
+  { kind: "link", label: "Contact", id: "contact" },
 ];
+
+// Every section id the navbar can highlight, in page order.
+export const navSectionIds = navMenu.flatMap((e) => (e.kind === "group" ? e.items.map((i) => i.id) : [e.id]));

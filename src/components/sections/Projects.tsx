@@ -2,12 +2,13 @@
 
 // Projects section: category buttons, and a slider of the projects in the chosen category.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { projectGroups, projects, type Project, type ProjectGroup } from "@/content/profile";
 import { ProjectCover } from "../ProjectCover";
+import { PROJECT_CATEGORY_EVENT } from "../projectCategory";
 import { Reveal, SectionHeading, ease } from "../motion";
 
 // Projects grouped by category, skipping empty categories. The data is static, so this runs once.
@@ -18,6 +19,18 @@ const groups = projectGroups
 export function Projects() {
   // The first category (Computer Vision) is shown by default.
   const [active, setActive] = useState<ProjectGroup>(groups[0].name);
+
+  // The navbar can pick a category: by event on this page, or ?category=<name> from other pages.
+  useEffect(() => {
+    const pick = (name: string | null) => {
+      const match = groups.find((g) => g.name === name);
+      if (match) setActive(match.name);
+    };
+    pick(new URLSearchParams(window.location.search).get("category"));
+    const onSelect = (e: Event) => pick((e as CustomEvent<string>).detail);
+    window.addEventListener(PROJECT_CATEGORY_EVENT, onSelect);
+    return () => window.removeEventListener(PROJECT_CATEGORY_EVENT, onSelect);
+  }, []);
   const current = groups.find((g) => g.name === active) ?? groups[0];
 
   return (
