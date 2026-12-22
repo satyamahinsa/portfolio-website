@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useLessMotion } from "./useLessMotion";
 
 /** "<1%" for tiny shares, whole percents otherwise. */
 export const percent = (p: number) => (p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`);
@@ -24,7 +25,7 @@ export function GuessBars({
   grow?: boolean;
   delay?: number;
 }) {
-  const reducedMotion = useReducedMotion();
+  const lessMotion = useLessMotion();
   return (
     <ul className="space-y-1.5">
       {guesses.map((g, i) => {
@@ -36,7 +37,7 @@ export function GuessBars({
               <motion.span
                 className={`block h-full origin-left rounded-full ${chosen ? "bg-accent" : "bg-[#8b98b8] dark:bg-[#55617f]"}`}
                 style={{ width: `${Math.max(g.p * 100, 2)}%` }}
-                initial={grow && !reducedMotion ? { scaleX: 0 } : false}
+                initial={grow && !lessMotion ? { scaleX: 0 } : false}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: delay + i * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
               />

@@ -1,5 +1,6 @@
 // All site content lives here. Edit this file to update the website.
 
+import { evaluation as foodModel, results as foodCalorieEstimator } from "@/components/food-calorie-estimator/results";
 import { results as wasteSorter } from "@/components/waste-sorter/classifier/model";
 
 // Public address of the site (Cloudflare). Used for metadata and the /links page footer.
@@ -288,6 +289,23 @@ export type ProjectGroup = (typeof projectGroups)[number];
 // Thumbnails live in /public/projects. Stock photos are from Unsplash (free license).
 export const projects: Project[] = [
   // ---------- Computer Vision ----------
+  {
+    slug: "food-calorie-estimator",
+    ownPage: true,
+    group: "Computer Vision",
+    title: "Food Calorie Estimator",
+    summary: `Names the dish in a photo, one of ${foodModel.dishes}, with ${foodCalorieEstimator.accuracy} accuracy. Then it estimates calories, protein, fat, and carbs for a portion you can change.`,
+    category: "Image Classification",
+    year: "2026",
+    image: "/projects/food-calorie-estimator.webp",
+    tags: ["Python", "PyTorch", "ConvNeXt", "ONNX Runtime Web", "Next.js"],
+    links: { github: "https://github.com/satyamahinsa/food-calorie-estimator" },
+    overview: "",
+    role: "",
+    problem: "",
+    approach: [],
+    results: [],
+  },
   {
     slug: "waste-sorter",
     ownPage: true,

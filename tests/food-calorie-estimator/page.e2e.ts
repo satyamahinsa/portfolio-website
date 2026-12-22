@@ -1,4 +1,4 @@
-// End-to-end: upload the sample photo, watch the scan, set the grams, and check privacy (one request, nothing kept).
+// End-to-end: upload the sample photo, watch the scan, set the grams, and check privacy (the photo is never sent, nothing is kept).
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
@@ -22,7 +22,7 @@ for (const [name, width, height] of [["mobile", 375, 812], ["desktop", 1280, 900
 
     await page.getByLabel("Photo file").setInputFiles(photo);
     const total = page.getByTestId("total-kcal");
-    // The photo is scanned first; the result waits for one pass of the line even when the server is quick.
+    // The photo is scanned first; the result waits for one pass of the line even when the model is quick.
     await expect(page.getByRole("img", { name: "Your photo, being scanned" })).toBeVisible();
     await page.waitForTimeout(1000);
     await expect(total).toHaveCount(0);
@@ -39,13 +39,23 @@ for (const [name, width, height] of [["mobile", 375, 812], ["desktop", 1280, 900
     await expect(total).toHaveText("0–0");
     expect(before).not.toBe("0–0");
 
-    // No sideways scrolling, and the photo only went to the estimator.
+    // No sideways scrolling, and the photo never left the page.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    expect(sent.filter((p) => p !== "/__nextjs_original-stack-frames")).toEqual(["/api/analyze"]);
+    expect(sent.filter((p) => p !== "/__nextjs_original-stack-frames")).toEqual([]);
     expect(errors).toEqual([]);
 
     await page.reload();
     await expect(page.getByRole("button", { name: "Choose a photo" })).toBeVisible();
   });
 }
+
+test("a visitor who wants less motion gets the page without a scan and without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message)); // React reports a difference between server and browser here
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url, { waitUntil: "networkidle" });
+  await expect(page.getByTestId("scan-line")).toHaveCount(0);
+  await expect(page.getByText("Pizza, ").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

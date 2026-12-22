@@ -1,4 +1,4 @@
-"""Write estimate_reference.json: the API's calories and macros for every dish, which estimate.test.ts must match.
+"""Write estimate_reference.json: Python's calories and macros for every dish, which estimate.test.ts must match.
 
 Run it again when the nutrition table or src/nutrition.py changes, in the food-calorie-estimator project:
     .venv/Scripts/python <this file>

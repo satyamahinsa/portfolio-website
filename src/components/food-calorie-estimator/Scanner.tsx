@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useLessMotion } from "./useLessMotion";
 
 // Written out in full so Tailwind sees every class.
 const marks = {
@@ -37,14 +38,14 @@ export function ScanFrame({
   small?: boolean;
   className?: string;
 }) {
-  const reducedMotion = useReducedMotion();
+  const lessMotion = useLessMotion();
   return (
     <div className={`relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_30px_rgb(10_20_50/0.08)] ${className}`}>
       {children}
       {marks[small ? "small" : "large"].map((place) => (
         <span key={place} aria-hidden className={`pointer-events-none absolute border-accent ${place}`} />
       ))}
-      {scanning && !reducedMotion && (
+      {scanning && !lessMotion && (
         <motion.span
           aria-hidden
           data-testid="scan-line"

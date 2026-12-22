@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// Needs the site (port 3000) and the API (port 7860) running. Uses the installed Edge, so no browser download.
+// Needs the site running (port 3000). Uses the installed Edge, so no browser download.
 export default defineConfig({
   testDir: ".",
   testMatch: "*.e2e.ts",

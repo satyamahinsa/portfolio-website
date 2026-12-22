@@ -11,18 +11,18 @@ import {
   ScanSearch,
   SlidersHorizontal,
 } from "lucide-react";
-import { analyze, getFoods, UserError, type FoodTable } from "./api";
+import { useClassifier, UserError } from "./classifier/client";
 import type { Food } from "./estimate";
-import evaluation from "./evaluation.json";
-import { shrink } from "./shrink";
+import { foodById, foods, range } from "./foods";
 import { Meal, type Dish } from "./Meal";
 import { GuessBars, percent } from "./GuessBars";
+import { evaluation, modelSize } from "./results";
 import { ScanFrame } from "./Scanner";
 
 type Phase = "start" | "working" | "done" | "error";
 type Seen = { guesses: { food: Food; p: number }[]; sure: boolean; ms: number };
 
-const MAX_BYTES = 30 * 1024 * 1024; // before shrinking; phones rarely exceed this
+const MAX_BYTES = 30 * 1024 * 1024; // phone photos rarely exceed this
 const ACCEPT = "image/jpeg,image/png,image/webp";
 // The answer often comes back in a fraction of a second. The scan line still makes one full pass
 // (down and back up, see ScanFrame) before the result shows, unless the visitor asked for less motion.
@@ -37,7 +37,9 @@ const steps = [
   { Icon: SlidersHorizontal, name: "Adjust the portion", body: "Change the grams, and the calories and macros update." },
 ];
 
-const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors";
+const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3.5 py-2.5 text-sm font-medium sm:px-5";
+const primaryButton = `${button} bg-accent text-accent-fg transition-transform hover:scale-[1.03]`;
+const quietButton = `${button} border border-line bg-surface transition-colors hover:bg-surface-2`;
 
 function Row({ name, children }: { name: string; children: React.ReactNode }) {
   return (
@@ -63,13 +65,12 @@ function summary({ guesses, sure }: Seen, dishes: number) {
 // Everything lives in React state, so a reload clears the photo and the result.
 export function Estimator() {
   const [phase, setPhase] = useState<Phase>("start");
-  const [waking, setWaking] = useState(false);
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
-  const [table, setTable] = useState<FoodTable | null>(null);
   const [dish, setDish] = useState<Dish | null>(null);
   const [seen, setSeen] = useState<Seen | null>(null);
   const [dragging, setDragging] = useState(false);
+  const { classify, download } = useClassifier();
 
   const gallery = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -86,40 +87,24 @@ export function Estimator() {
     setDish(null);
     setSeen(null);
     setError("");
-    setWaking(false);
     setPhase("working");
-    const slow = setTimeout(() => current() && setWaking(true), 4000);
     try {
       if (file.size > MAX_BYTES) throw new UserError("That photo is over 30 MB. Try a smaller one.");
-      const small = await shrink(file);
-      if (!current()) return;
-      setPhoto(URL.createObjectURL(small));
+      setPhoto(URL.createObjectURL(file));
       const scanned = wait(lessMotion() ? 0 : SCAN_MS);
-      const foods = table ?? (await getFoods());
-      if (!current()) return;
-      setTable(foods);
-      const byId = new Map(foods.foods.map((f) => [f.class_id, f]));
-      const began = performance.now();
-      const found = await analyze(small);
-      const ms = performance.now() - began; // the real answer time, without the scan below
+      const { guesses: found, sure, ms } = await classify(file);
       await scanned;
       if (!current()) return;
-      const guesses = found.alternatives.flatMap((a) => {
-        const food = byId.get(a.class_id);
-        return food ? [{ food, p: a.confidence }] : [];
-      });
-      const food = byId.get(found.class_id);
-      if (!food || !guesses.length) throw new UserError("Something went wrong on the server. Try again.");
-      setDish({ food, grams: food.portion_g, unsure: found.uncertain });
-      setSeen({ guesses, sure: !found.uncertain, ms });
+      const guesses = found.map((g) => ({ food: foodById.get(g.class_id)!, p: g.p })); // a test checks that every dish is in the table
+      const { food } = guesses[0];
+      setDish({ food, grams: food.portion_g, unsure: !sure });
+      setSeen({ guesses, sure, ms });
       setPhase("done");
       requestAnimationFrame(() => results.current?.focus({ preventScroll: true }));
     } catch (e) {
       if (!current()) return;
       setError(e instanceof UserError ? e.message : "Something went wrong. Try again.");
       setPhase("error");
-    } finally {
-      clearTimeout(slow);
     }
   };
 
@@ -143,7 +128,6 @@ export function Estimator() {
     setDish((d) => (d && d.food.class_id === food.class_id ? { ...d, unsure: false } : { food, grams: food.portion_g, unsure: false }));
   };
 
-  const range = table?.range ?? ([0.7, 1.3] as const);
   const top = seen?.guesses[0];
   const tested = top && evaluation.per_class.find((c) => c.class_id === top.food.class_id);
 
@@ -187,7 +171,7 @@ export function Estimator() {
               setDragging(false);
               start(e.dataTransfer.files[0]);
             }}
-            className={`rounded-[1.25rem] border border-dashed px-6 py-10 text-center transition-colors sm:py-12 ${
+            className={`rounded-[1.25rem] border border-dashed px-6 py-8 text-center transition-colors sm:py-10 ${
               dragging ? "border-accent bg-accent-soft" : "border-accent/50"
             }`}
           >
@@ -198,14 +182,14 @@ export function Estimator() {
               <button
                 type="button"
                 onClick={() => camera.current?.click()}
-                className={`${button} border border-line hover:bg-surface-2`}
+                className={quietButton}
               >
                 <Camera className="size-4" aria-hidden /> Take a photo
               </button>
               <button
                 type="button"
                 onClick={() => gallery.current?.click()}
-                className={`${button} bg-accent text-accent-fg hover:bg-accent-strong`}
+                className={primaryButton}
               >
                 <ImageUp className="size-4" aria-hidden /> Choose a photo
               </button>
@@ -219,8 +203,8 @@ export function Estimator() {
             ))}
             <li className="px-2 py-1.5 text-[13px] text-muted">and {evaluation.dishes - examples.length} more</li>
           </ul>
-          <p className="mt-5 mb-1 flex items-center justify-center gap-2 text-center text-sm text-muted">
-            <LockKeyhole className="size-4 shrink-0" aria-hidden /> Your photo is processed in memory and never saved.
+          <p className="mt-6 flex items-center justify-center gap-2 text-center text-sm text-muted">
+            <LockKeyhole className="size-4 shrink-0" aria-hidden /> Your photo stays on your device. The first one also loads the model ({modelSize}).
           </p>
         </div>
       )}
@@ -237,16 +221,16 @@ export function Estimator() {
           <div className="flex items-start gap-3 text-left">
             <LoaderCircle className="mt-0.5 size-5 shrink-0 text-accent motion-safe:animate-spin" aria-hidden />
             <div>
-              <p className="font-medium">{waking ? "Waking the server…" : "Recognizing the dish…"}</p>
+              <p className="font-medium">{download === null ? "Recognizing the dish…" : `Getting the model${download ? `, ${Math.round(download * 100)}%` : "…"}`}</p>
               <p className="mt-1 text-sm text-muted">
-                {waking ? "It sleeps when nobody uses it, so the first photo takes longer." : "This usually takes a few seconds."}
+                {download === null ? "This usually takes a few seconds." : `It is ${modelSize} and only needed for the first photo.`}
               </p>
             </div>
           </div>
         </div>
       )}
 
-      {phase === "done" && table && seen && top && (
+      {phase === "done" && seen && top && (
         <section ref={results} tabIndex={-1} aria-label="Result" className="px-1 pt-7 outline-none sm:px-2">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-5">
             <div className="min-w-0 flex-[1_1_20rem]">
@@ -254,9 +238,9 @@ export function Estimator() {
               <h2 className="mt-1 text-3xl font-semibold leading-tight tracking-tight">
                 {seen.sure ? `${top.food.name}, ${percent(top.p)} sure` : "Not sure"}
               </h2>
-              <p className="mt-2.5 max-w-[60ch] leading-relaxed text-muted">{summary(seen, table.foods.length)}</p>
+              <p className="mt-2.5 max-w-[60ch] leading-relaxed text-muted">{summary(seen, foods.length)}</p>
             </div>
-            <button type="button" onClick={reset} className={`${button} border border-line hover:bg-surface-2`}>
+            <button type="button" onClick={reset} className={quietButton}>
               <RefreshCw className="size-4" aria-hidden /> New photo
             </button>
           </div>
@@ -281,7 +265,7 @@ export function Estimator() {
               <h3 id="meal" className="mb-4 font-semibold">
                 Your meal
               </h3>
-              {dish && <Meal dish={dish} foods={table.foods} range={range} onChange={(change) => setDish((d) => d && { ...d, ...change })} />}
+              {dish && <Meal dish={dish} foods={foods} range={range} onChange={(change) => setDish((d) => d && { ...d, ...change })} />}
             </section>
 
             <section aria-labelledby="about-photo" className="md:col-span-2 lg:col-span-1">
@@ -311,7 +295,7 @@ export function Estimator() {
                 <Row name="Needed to be sure">{Math.round(evaluation.threshold * 100)}% or more</Row>
                 <Row name="Time to answer">{(seen.ms / 1000).toFixed(1)} s</Row>
                 <Row name="Model">{evaluation.model}</Row>
-                <Row name="Runs on">The server, in memory</Row>
+                <Row name="Runs on">Your device</Row>
               </dl>
               {tested && (
                 <p className="mt-3 text-[13px] leading-normal text-muted">
