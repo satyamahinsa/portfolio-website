@@ -27,8 +27,8 @@ function Row({ name, children }: { name: string; children: React.ReactNode }) {
 function Metric({ name, value, children }: { name: string; value: string; children: React.ReactNode }) {
   return (
     <div className="border-t border-line py-3 text-sm">
-      <dt className="flex justify-between gap-3">
-        {name} <strong className="font-semibold tabular-nums">{value}</strong>
+      <dt className="flex items-baseline justify-between gap-3">
+        {name} <strong className="text-lg font-bold leading-none text-accent tabular-nums">{value}</strong>
       </dt>
       <dd className="mt-1 leading-normal text-muted">{children}</dd>
     </div>

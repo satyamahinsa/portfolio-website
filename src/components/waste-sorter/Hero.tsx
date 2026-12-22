@@ -3,14 +3,16 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Milk } from "lucide-react";
 import { Reveal, SplitText } from "@/components/motion";
+import { projects } from "@/content/profile";
 import { Bin } from "./bins";
-import { evaluation, metadata } from "./classifier/model";
-import { percent } from "./classifier/prediction";
+import { metadata, results } from "./classifier/model";
+
+const project = projects.find((p) => p.slug === "waste-sorter")!;
 
 const facts = [
-  { value: percent(evaluation.correct / evaluation.photos), label: `of ${evaluation.photos.toLocaleString("en")} test photos in the right bin` },
-  { value: `${metadata.labels.length}`, label: `categories, from ${metadata.labels[0]} to ${metadata.labels.at(-1)}` },
-  { value: "0", label: "photos sent anywhere" },
+  { value: results.accuracy, label: `of ${results.photos} test photos in the right bin` },
+  { value: results.macroF1, label: "macro-F1, the average score of all categories" },
+  { value: `${metadata.labels.length}`, label: `kinds of waste, from ${metadata.labels[0]} to ${metadata.labels.at(-1)}` },
 ];
 
 /** Three bins, with a photo dropping into the open one. */
@@ -46,7 +48,16 @@ export function Hero() {
   return (
     <div className="mt-8 flex flex-wrap items-center gap-x-14 gap-y-8">
       <div className="min-w-0 flex-[1_1_30rem]">
-        <h1 className="text-[clamp(2.25rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
+        {/* The same label as on the other project pages. */}
+        <Reveal>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+            <span className="rounded-full bg-accent-soft px-2.5 py-1 text-accent">{project.group}</span>
+            <span>{project.category}</span>
+            <span aria-hidden>·</span>
+            <span>{project.year}</span>
+          </p>
+        </Reveal>
+        <h1 className="mt-5 text-[clamp(2.25rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
           <SplitText text="Which bin is it?" />
           <br />
           <span className="font-serif font-normal italic text-accent">
@@ -57,11 +68,12 @@ export function Hero() {
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
             This tool looks at a photo of waste and picks one of ten categories. Let it sort a whole batch, or guess the bin yourself and throw.
           </p>
-          <dl className="mt-7 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-5 sm:gap-6">
+          <p className="mt-7 border-t border-line pt-5 text-sm font-semibold">What this project achieved</p>
+          <dl className="mt-3 grid max-w-xl grid-cols-3 gap-4 sm:gap-6">
             {facts.map((f) => (
-              <div key={f.label} className="flex flex-col-reverse justify-end gap-0.5">
+              <div key={f.label} className="flex flex-col-reverse justify-end gap-1.5">
                 <dt className="text-[13px] leading-snug text-muted sm:text-sm">{f.label}</dt>
-                <dd className="text-2xl font-semibold tracking-tight tabular-nums">{f.value}</dd>
+                <dd className="text-[clamp(1.5rem,7vw,2.75rem)] font-bold leading-none tracking-tight text-accent tabular-nums">{f.value}</dd>
               </div>
             ))}
           </dl>

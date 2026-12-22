@@ -59,7 +59,8 @@ describe("the result panel", () => {
 
 it("lists the categories from best to worst, and the worst mix-up first", () => {
   const shown = text(createElement(Method, { e: evaluation }));
-  expect(shown).toContain("right bin for 92%");
+  expect(shown).toContain("right bin for 92.3%");
   expect(shown.indexOf("Glass 93%")).toBeLessThan(shown.indexOf("Plastic 81%"));
-  expect(shown.indexOf("Plastic taken for glass : 24 of 240")).toBeLessThan(shown.indexOf("Glass taken for plastic"));
+  expect(shown).toContain("Plastic taken for glass: 24 of 240");
+  expect(shown.indexOf("Plastic taken for glass")).toBeLessThan(shown.indexOf("Glass taken for plastic"));
 });

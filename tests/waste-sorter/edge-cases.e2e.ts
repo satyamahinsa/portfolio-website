@@ -96,10 +96,14 @@ test("t49 a 1 by 1 pixel photo and a 6000 by 4000 photo are both sorted", async 
 
 test("t50 the numbers on the page come from evaluation.json", async ({ page }) => {
   await page.goto(PAGE);
-  const share = `${Math.round((100 * evaluation.correct) / evaluation.photos)}%`;
+  const share = `${((100 * evaluation.correct) / evaluation.photos).toFixed(1)}%`;
+  const macroF1 = `${(100 * evaluation.macro_f1).toFixed(1)}%`;
   const photos = evaluation.photos.toLocaleString("en");
   await expect(page.getByText(`of ${photos} test photos in the right bin`)).toBeVisible();
-  await expect(page.getByText(share, { exact: true }).first()).toBeVisible();
+  for (const value of [share, macroF1]) {
+    // Once in the intro and once in "Model results".
+    await expect(page.getByRole("definition").filter({ hasText: new RegExp(`^${value}$`) })).toHaveCount(2);
+  }
   // textContent, because the evaluation sits in a folded section that innerText leaves out.
   const body = ((await page.locator("body").textContent()) ?? "").replace(/\s+/g, " ");
   expect(body).toContain(`it picked the right bin for ${share}`);

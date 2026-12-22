@@ -17,7 +17,8 @@ export default function WasteSorterPage() {
   return (
     <>
       <Navbar onHome={false} />
-      <main className="bg-glow-top px-4 pt-32 pb-24 sm:px-6">
+      {/* id="top" is the target of the footer's "Back to top" link. */}
+      <main id="top" className="bg-glow-top px-4 pt-32 pb-24 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Link href="/#projects" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-fg">
             <ArrowLeft className="size-4" /> All projects

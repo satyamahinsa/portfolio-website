@@ -1,6 +1,6 @@
 import { ChevronDown, CircleQuestionMark, Crop, ListFilter } from "lucide-react";
 import { title } from "./bins";
-import { evaluation, metadata } from "./classifier/model";
+import { evaluation, headline, metadata } from "./classifier/model";
 import { percent } from "./classifier/prediction";
 import type { Evaluation } from "./classifier/types";
 
@@ -9,6 +9,11 @@ const steps = [
   { Icon: ListFilter, name: "Score ten categories", body: "The network gives each category a score." },
   { Icon: CircleQuestionMark, name: "Check the winner", body: "A weak winner goes to Unsure, not to a guess." },
 ];
+
+/** A result of this project inside a sentence. */
+function Figure({ children }: { children: React.ReactNode }) {
+  return <strong className="font-bold text-fg tabular-nums">{children}</strong>;
+}
 
 function Fold({ name, open = false, children }: { name: string; open?: boolean; children: React.ReactNode }) {
   return (
@@ -23,6 +28,7 @@ function Fold({ name, open = false, children }: { name: string; open?: boolean; 
 }
 
 export function Method({ e = evaluation }: { e?: Evaluation }) {
+  const results = headline(e);
   const mixups = e.per_class.filter((c) => c.confused_with).sort((a, b) => b.confused_photos / b.photos - a.confused_photos / a.photos);
   return (
     <div className="overflow-hidden rounded-[1.75rem] border border-line bg-surface">
@@ -40,8 +46,13 @@ export function Method({ e = evaluation }: { e?: Evaluation }) {
 
       <Fold name="How accurate it is">
         <p>
-          On {e.photos.toLocaleString("en")} photos the model never saw, it picked the right bin for {percent(e.correct / e.photos)}.
-          {e.field && ` On ${e.field.photos} photos from my own phone, it got ${e.field.correct} right.`}
+          On <Figure>{results.photos}</Figure> photos the model never saw, it picked the right bin for <Figure>{results.accuracy}</Figure>.
+          {e.field && (
+            <>
+              {" "}
+              On <Figure>{e.field.photos}</Figure> photos from my own phone, it got <Figure>{e.field.correct}</Figure> right.
+            </>
+          )}
         </p>
         <p>
           Precision is how often it is right when it names a category. Recall is how many photos of that category it finds. F1 combines the two.
@@ -68,7 +79,7 @@ export function Method({ e = evaluation }: { e?: Evaluation }) {
                     </th>
                     <td className="py-2 pl-4 text-right">{percent(c.precision)}</td>
                     <td className="py-2 pl-4 text-right">{percent(c.recall)}</td>
-                    <td className="py-2 pl-4 text-right">{c.f1.toFixed(2)}</td>
+                    <td className="py-2 pl-4 text-right font-bold text-fg">{c.f1.toFixed(2)}</td>
                     <td className="py-2 pl-4 text-right">{c.photos}</td>
                   </tr>
                 ))}
@@ -82,7 +93,7 @@ export function Method({ e = evaluation }: { e?: Evaluation }) {
           <ul className="list-disc space-y-2 pl-5">
             {mixups.slice(0, 3).map((c) => (
               <li key={c.label}>
-                {title(c.label)} taken for {c.confused_with}: {c.confused_photos} of {c.photos} photos.
+                {title(c.label)} taken for {c.confused_with}: <Figure>{c.confused_photos}</Figure> of <Figure>{c.photos}</Figure> photos.
               </li>
             ))}
           </ul>
