@@ -1,3 +1,5 @@
+// Home page: every section in reading order, with the contact footer last.
+
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";

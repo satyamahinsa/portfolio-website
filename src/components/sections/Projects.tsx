@@ -1,19 +1,36 @@
 "use client";
 
-import { useState } from "react";
+// Projects section: category buttons, and a slider of the projects in the chosen category.
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { projectGroups, projects, type Project, type ProjectGroup } from "@/content/profile";
 import { ProjectCover } from "../ProjectCover";
+import { PROJECT_CATEGORY_EVENT } from "../projectCategory";
 import { Reveal, SectionHeading, ease } from "../motion";
 
+// Projects grouped by category, skipping empty categories. The data is static, so this runs once.
+const groups = projectGroups
+  .map((g) => ({ name: g, items: projects.filter((p) => p.group === g) }))
+  .filter((g) => g.items.length > 0);
+
 export function Projects() {
-  const groups = projectGroups
-    .map((g) => ({ name: g, items: projects.filter((p) => p.group === g) }))
-    .filter((g) => g.items.length > 0);
   // The first category (Computer Vision) is shown by default.
   const [active, setActive] = useState<ProjectGroup>(groups[0].name);
+
+  // The navbar can pick a category: by event on this page, or ?category=<name> from other pages.
+  useEffect(() => {
+    const pick = (name: string | null) => {
+      const match = groups.find((g) => g.name === name);
+      if (match) setActive(match.name);
+    };
+    pick(new URLSearchParams(window.location.search).get("category"));
+    const onSelect = (e: Event) => pick((e as CustomEvent<string>).detail);
+    window.addEventListener(PROJECT_CATEGORY_EVENT, onSelect);
+    return () => window.removeEventListener(PROJECT_CATEGORY_EVENT, onSelect);
+  }, []);
   const current = groups.find((g) => g.name === active) ?? groups[0];
 
   return (
@@ -26,7 +43,7 @@ export function Projects() {
 
         <Reveal>
           <div
-            role="tablist"
+            role="group"
             aria-label="Project categories"
             className="-mt-4 mb-10 flex flex-wrap gap-2 sm:-mt-6 sm:mb-12"
           >
@@ -36,8 +53,8 @@ export function Projects() {
                 <button
                   key={g.name}
                   type="button"
-                  role="tab"
-                  aria-selected={selected}
+                  aria-pressed={selected}
+                  aria-controls="project-category-panel"
                   onClick={() => setActive(g.name)}
                   className={`relative isolate rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                     selected
@@ -65,8 +82,10 @@ export function Projects() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.name}
-            role="tabpanel"
-            aria-label={current.name}
+            id="project-category-panel"
+            role="region"
+            aria-live="polite"
+            aria-label={`${current.name} projects`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -82,6 +101,7 @@ export function Projects() {
 
 /** One category: shows its newest project, with arrows and page numbers for the rest. */
 function ProjectGroupSlider({ name, items }: { name: ProjectGroup; items: Project[] }) {
+  // page = index of the visible project; dir = slide direction (1 forward, -1 back).
   const [[page, dir], setPage] = useState<[number, number]>([0, 0]);
   const count = items.length;
   const go = (next: number) => {
@@ -111,13 +131,12 @@ function ProjectGroupSlider({ name, items }: { name: ProjectGroup; items: Projec
             >
               <ArrowLeft className="size-4" />
             </button>
-            <div className="flex items-center gap-1" role="tablist" aria-label={`${name} projects`}>
+            <div className="flex items-center gap-1" role="group" aria-label={`${name} project pages`}>
               {items.map((it, i) => (
                 <button
                   key={it.slug}
                   type="button"
-                  role="tab"
-                  aria-selected={i === page}
+                  aria-current={i === page ? "true" : undefined}
                   aria-label={`${it.title} (${i + 1} of ${count})`}
                   onClick={() => go(i)}
                   className={`grid size-8 place-items-center rounded-full font-mono text-xs transition-colors ${

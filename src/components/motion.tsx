@@ -1,5 +1,8 @@
 "use client";
 
+// Shared animation building blocks: reveal-on-scroll, split-text headings,
+// count-up numbers and the section heading with its drifting ghost word.
+
 import { useEffect, useRef, useState } from "react";
 import {
   animate,
@@ -10,6 +13,7 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 
+/** Shared easing curve (a soft "ease out") used by every animation on the site. */
 export const ease = [0.22, 1, 0.36, 1] as const;
 
 /** Fades and lifts children into view once. */
@@ -53,11 +57,14 @@ export function SplitText({
   // bottom edge; it is widened on the sides and top so italic overhangs
   // (e.g. the serif "A" and "r") and descenders are never cut off.
   // The trigger lives on the outer (unclipped) span; words inherit the variant.
+  // Screen readers get the full text once from a visually hidden copy, since
+  // the animated words are aria-hidden (aria-label isn't allowed on a plain span).
   const trigger = inView
     ? { whileInView: "shown", viewport: { once: true, margin: "-40px" } }
     : { animate: "shown" };
   return (
-    <motion.span className={className} aria-label={text} initial="hidden" {...trigger}>
+    <motion.span className={className} initial="hidden" {...trigger}>
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => (
         <span
           key={i}

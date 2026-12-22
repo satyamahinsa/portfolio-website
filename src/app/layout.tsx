@@ -1,10 +1,13 @@
+// Root layout: fonts, site-wide metadata, the no-flash theme script and smooth scrolling.
+
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Serif, Poppins } from "next/font/google";
-import { profile } from "@/content/profile";
+import { profile, siteUrl } from "@/content/profile";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { themeInitScript } from "@/components/theme";
 import "./globals.css";
 
+// Poppins for text, Geist Mono for small labels, Instrument Serif (italic) for accents.
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
@@ -19,6 +22,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  // Base for absolute URLs in metadata (e.g. Open Graph).
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${profile.fullName} — ${profile.role}`,
     template: `%s — ${profile.shortName}`,
