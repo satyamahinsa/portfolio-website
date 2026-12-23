@@ -1,0 +1,48 @@
+{
+  "canvas": 480,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "characters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ªÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿĀāĂăĄąĆćČčĎďĐđĒēĖėĘęĚěĞğĨĩĪīĮįİıĶķĹĺĻļĽľŁłŃńŅņŇňŒœŔŕŘřŚśŞşŠšŤťŨũŪūŮůŲųŸŹźŻżŽžƏƠơƯưȘșȚțə̇ḌḍḶḷṀṁṂṃṄṅṆṇṬṭẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ€",
+  "allowed": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~Éàáâäçèéëíñóôöúüıł€",
+  "files": {
+    "detector": {
+      "names": [
+        "detector.onnx"
+      ],
+      "bytes": 20849062,
+      "sha256": "12dcdca68efb656317963e877c2daddae5adf2a671e8977b33f4c9e687b52a1d"
+    },
+    "reader": {
+      "names": [
+        "reader.onnx"
+      ],
+      "bytes": 3920844,
+      "sha256": "73505792ffe68abe2687b96c3afae2f61f2ba21b7cc27bb7274490650ff52038"
+    },
+    "classifier": {
+      "names": [
+        "classifier.onnx.1",
+        "classifier.onnx.2",
+        "classifier.onnx.3",
+        "classifier.onnx.4"
+      ],
+      "bytes": 87561554,
+      "sha256": "11ad1905da2c4f576917598ca97bdaa0a58042334cc250fc7dc99507b4e06d9a"
+    },
+    "vocabulary": {
+      "names": [
+        "vocabulary.txt"
+      ],
+      "bytes": 1125544,
+      "sha256": "729d64d027dfbf1cad792da0540332350628a2a67b422b1ef45709ec3232144d"
+    }
+  }
+}

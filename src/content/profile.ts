@@ -1,6 +1,7 @@
 // All site content lives here. Edit this file to update the website.
 
 import { evaluation as foodModel, results as foodCalorieEstimator } from "@/components/food-calorie-estimator/results";
+import { results as gamblingPosters } from "@/components/online-gambling-poster-classification/results";
 import { results as wasteSorter } from "@/components/waste-sorter/classifier/model";
 
 // Public address of the site (Cloudflare). Used for metadata and the /links page footer.
@@ -324,34 +325,24 @@ export const projects: Project[] = [
     results: [],
   },
   {
-    slug: "online-gambling-ad-detection",
+    slug: "online-gambling-poster-classification",
+    ownPage: true,
     group: "Computer Vision",
-    title: "Online Gambling Ad Detection",
-    summary:
-      "Detects online gambling ads in poster images using EasyOCR and XLM-RoBERTa, with 96.2% accuracy.",
-    category: "Computer Vision · NLP",
+    title: "Online Gambling Poster Classification",
+    summary: `Reads the text on a poster and decides whether it promotes online gambling, right in your browser, with ${gamblingPosters.accuracy} accuracy.`,
+    category: "Image Classification · NLP",
     year: "2026",
-    image: "/projects/gambling.webp",
-    tags: ["Python", "EasyOCR", "XLM-RoBERTa", "PyTorch", "Optuna"],
+    image: "/projects/online-gambling-poster-classification.webp",
+    tags: ["Python", "EasyOCR", "XLM-RoBERTa", "PyTorch", "Optuna", "ONNX Runtime Web", "Next.js"],
     links: {
       github: "https://github.com/satyamahinsa/online-gambling-poster-classification",
       paper: "https://ieeexplore.ieee.org/abstract/document/11620806",
     },
-    overview:
-      "An end-to-end desktop app that reads the text on digital poster images and decides whether the poster promotes online gambling. It handles mixed Indonesian and English text, varied typography and busy layouts.",
-    role: "Bachelor's thesis · Solo project",
-    problem:
-      "Online gambling ads spread as image posters that mix Indonesian and English, so text-based filters can't read them.",
-    approach: [
-      "Extract poster text with EasyOCR.",
-      "Clean and normalize the text: Unicode normalization, case folding, and removing URLs, symbols and extra whitespace.",
-      "Classify the text with a fine-tuned XLM-RoBERTa model, tuned with Optuna.",
-      "Package the pipeline as a desktop app for uploading and classifying posters.",
-    ],
-    results: [
-      "Accuracy 96.20%, precision 95.29%, recall 97.20%, F1-score 96.24%.",
-      "Text cleaning cut OCR character errors from 31.13% to 16.52% on gambling posters and from 26.55% to 11.00% on other posters.",
-    ],
+    overview: "",
+    role: "",
+    problem: "",
+    approach: [],
+    results: [],
   },
 
   // ---------- Machine Learning ----------
