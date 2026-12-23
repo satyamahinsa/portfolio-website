@@ -1,0 +1,7 @@
+/node_modules/
+/test-results/
+/playwright-report/
+# Results per poster and the paths of dataset posters, which show real brands
+/results-*.json
+__pycache__/
+/parity.log

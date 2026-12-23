@@ -1,0 +1,2 @@
+# The page checks the size of the model files, so Git must not change their line endings.
+/public/models/** -text
