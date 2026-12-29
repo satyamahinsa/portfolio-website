@@ -21,6 +21,7 @@ import {
   ChevronRight,
   FileText,
   GraduationCap,
+  LayoutDashboard,
   Menu,
   ScanEye,
   User,
@@ -54,6 +55,7 @@ const linkIcons: Record<NavIcon, LucideIcon> = {
 const categoryIcons: Record<ProjectGroup, LucideIcon> = {
   "Computer Vision": ScanEye,
   "Machine Learning": Brain,
+  "Web Dashboard": LayoutDashboard,
   "Power BI": ChartColumn,
   "Looker Studio": ChartPie,
   Tableau: ChartScatter,
