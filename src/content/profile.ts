@@ -280,6 +280,7 @@ export type Project = {
 export const projectGroups = [
   "Computer Vision",
   "Machine Learning",
+  "Web Dashboard",
   "Power BI",
   "Looker Studio",
   "Tableau",
@@ -422,6 +423,26 @@ export const projects: Project[] = [
       "Tune KNN with grid search, which picked k = 7 with distance weighting.",
     ],
     results: ["95% accuracy on the test set."],
+  },
+
+  // ---------- Web Dashboard ----------
+  {
+    slug: "stok-pintar",
+    ownPage: true,
+    group: "Web Dashboard",
+    title: "StokPintar",
+    summary:
+      "Sales and stock dashboard built on 627K real pharmacy sales records. It lists what to buy, how much, and when, and updates as you change the delivery time.",
+    category: "Retail Analytics · Inventory Planning",
+    year: "2026",
+    image: "/projects/stok-pintar.webp",
+    tags: ["MySQL", "Python", "TypeScript", "Next.js", "Tailwind CSS"],
+    links: { github: "https://github.com/satyamahinsa/stok-pintar" },
+    overview: "",
+    role: "",
+    problem: "",
+    approach: [],
+    results: [],
   },
 
   // ---------- Power BI ----------

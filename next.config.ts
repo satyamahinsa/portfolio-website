@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     rules: {
+      // CSS Modules keep Next.js's own handling; as plain "*.css" they would lose their scoped names.
       "*.css": {
+        condition: { not: { path: /\.module\.css$/ } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
